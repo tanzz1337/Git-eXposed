@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" width="720" height="200" role="img" aria-labelledby="t d">
+  <title id="t">Git-eXposed</title>
+  <desc id="d">Git branch icon with an exposed red X node, next to the Git-eXposed wordmark</desc>
+  <rect width="720" height="200" rx="28" fill="#0d1117"/>
+  <rect x="1.5" y="1.5" width="717" height="197" rx="26.5" fill="none" stroke="#30363d" stroke-width="3"/>
+
+  <!-- icon -->
+  <g transform="translate(30 20)">
+    <rect width="160" height="160" rx="30" fill="#161b22" stroke="#00e5a0" stroke-width="3"/>
+    <!-- main line + branch -->
+    <path d="M60 38 V122" stroke="#00e5a0" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M60 104 C60 78 104 90 104 58" stroke="#00e5a0" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <circle cx="60" cy="38" r="12" fill="#161b22" stroke="#00e5a0" stroke-width="7"/>
+    <circle cx="60" cy="122" r="12" fill="#161b22" stroke="#00e5a0" stroke-width="7"/>
+    <!-- exposed node: red X -->
+    <circle cx="104" cy="50" r="20" fill="#161b22" stroke="#ff4d5e" stroke-width="4" stroke-dasharray="5 5"/>
+    <path d="M94 40 L114 60 M114 40 L94 60" stroke="#ff4d5e" stroke-width="7" stroke-linecap="round"/>
+    <!-- scan line -->
+    <path d="M22 140 H138" stroke="#ff4d5e" stroke-width="3" stroke-linecap="round" opacity="0.55"/>
+  </g>
+
+  <!-- wordmark -->
+  <text x="222" y="108" font-family="'DejaVu Sans Mono','Cascadia Mono',Consolas,Menlo,'Liberation Mono',monospace" font-size="54" font-weight="700" fill="#e6edf3">Git-e<tspan fill="#ff4d5e">X</tspan>posed</text>
+  <text x="224" y="146" font-family="'DejaVu Sans Mono','Cascadia Mono',Consolas,Menlo,'Liberation Mono',monospace" font-size="18" fill="#8b949e">Git exposure &amp; repository analyzer</text>
+</svg>

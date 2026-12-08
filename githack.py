@@ -140,13 +140,30 @@ def _git_base():
     ]
 
 
+# Ambient GIT_* environment variables (e.g. a GIT_DIR left exported in the
+# caller's shell, perhaps from an unrelated earlier command) override -C and
+# would otherwise make every git call below silently operate on a different
+# repository than the one this tool was explicitly pointed at.
+_GIT_ENV_OVERRIDE_KEYS = (
+    "GIT_DIR", "GIT_WORK_TREE", "GIT_OBJECT_DIRECTORY",
+    "GIT_ALTERNATE_OBJECT_DIRECTORIES", "GIT_INDEX_FILE", "GIT_COMMON_DIR",
+)
+
+
+def _sanitized_git_env():
+    env = dict(os.environ)
+    for key in _GIT_ENV_OVERRIDE_KEYS:
+        env.pop(key, None)
+    return env
+
+
 # Commit actions inspect the repository path that is explicitly supplied.
 def _commit_repository_ready(repo_path=None):
     command = _git_base()
     if repo_path:
         command.extend(['-C', os.path.abspath(repo_path)])
     command.extend(['rev-parse', '--is-inside-work-tree'])
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, env=_sanitized_git_env())
     return result.returncode == 0 and result.stdout.strip() == 'true'
 
 
@@ -163,7 +180,7 @@ def list_commits(repo_path=None):
     if repo_path:
         command.extend(['-C', os.path.abspath(repo_path)])
     command.extend(['log', '--pretty=format:%H - %an: %s'])
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, env=_sanitized_git_env())
     if result.returncode == 0 and result.stdout.strip():
         print(f"{Fore.LIGHTGREEN_EX}{result.stdout}")
         return True
@@ -192,7 +209,7 @@ def view_commit(commit_hash, repo_path=None):
     if repo_path:
         command.extend(['-C', os.path.abspath(repo_path)])
     command.extend(['cat-file', '-e', f'{commit_hash}^{{commit}}'])
-    check = subprocess.run(command, capture_output=True, text=True, check=False)
+    check = subprocess.run(command, capture_output=True, text=True, check=False, env=_sanitized_git_env())
     if check.returncode != 0:
         if repo_path and os.path.isdir(os.path.join(repo_path, '.git')):
             print(f"{Fore.LIGHTYELLOW_EX}[i] Commit object is not present in the downloaded metadata snapshot. The Git objects/packfiles were not retrieved.")
@@ -204,7 +221,7 @@ def view_commit(commit_hash, repo_path=None):
     if repo_path:
         command.extend(['-C', os.path.abspath(repo_path)])
     command.extend(['show', '--no-ext-diff', '--no-textconv', '--no-renames', commit_hash])
-    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    result = subprocess.run(command, capture_output=True, text=True, check=False, env=_sanitized_git_env())
     if result.returncode == 0:
         print(f"{Fore.LIGHTGREEN_EX}{result.stdout}")
         return True
@@ -1221,6 +1238,7 @@ def _git(repo_path, *args, timeout=30):
     return subprocess.run(
         [*_git_base(), "-C", os.path.abspath(str(repo_path)), *args],
         capture_output=True, text=True, timeout=timeout, check=False,
+        env=_sanitized_git_env(),
     )
 
 

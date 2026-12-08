@@ -1,0 +1,17 @@
+# Tool output
+git_download/
+*.json
+!assets/*.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
